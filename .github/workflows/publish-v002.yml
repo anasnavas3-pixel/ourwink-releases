@@ -1,0 +1,22 @@
+name: Publish Ourwink v0.02
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v002.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve verified APK artifact
+        run: |
+          curl --fail --silent --show-error --location 'https://sdmntprindiasocentral.oaiusercontent.com/files/00000000-89f8-8211-b244-fcf15a9e9028/raw?se=2026-12-04T11%3A13%3A33Z&sp=r&sv=2026-06-06&sr=b&scid=3217f247-7024-56ff-beb2-6d5814236220&skoid=45d5558d-260a-4eed-aec4-6bc512bdfda4&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-04T02%3A41%3A26Z&ske=2026-12-05T02%3A41%3A26Z&sks=b&skv=2026-06-06&sig=KfhJUMilTMFQC8g8%2B4CBNNju%2BaWvhYsZ%2BpdEfOzbOv4%3D' -o artifact.zip
+          echo 'a1320c3ac50926f26302922e27fe534a894ee285bfbfeeb5b1fc984ff3ff2a10  artifact.zip' | sha256sum -c -
+          unzip -j artifact.zip Ourwink-v0.02.apk
+          echo 'a26cccd9ffac952e3a8823e596f9acf49131218d4b4f371c2b885151f2e5d4fa  Ourwink-v0.02.apk' | sha256sum -c -
+      - name: Publish public test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create v0.02 Ourwink-v0.02.apk --target "$GITHUB_SHA" --title "Ourwink v0.02 Guest mode" --notes "Android debug test version with offline guest mode." --prerelease
