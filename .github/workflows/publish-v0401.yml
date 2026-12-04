@@ -1,0 +1,22 @@
+name: Publish Ourwink v0.40.1
+on:
+  push:
+    paths: ['.github/workflows/publish-v0401.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve verified public APK artifact
+        run: |
+          curl --fail --silent --show-error --location 'https://sdmntprindiasocentral.oaiusercontent.com/files/00000000-968c-8211-8608-3a95e1725aa8/raw?se=2026-12-04T11%3A59%3A16Z&sp=r&sv=2026-06-06&sr=b&scid=311a7208-0c1c-5c44-ad88-a7869f347573&skoid=45d5558d-260a-4eed-aec4-6bc512bdfda4&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-04T01%3A12%3A43Z&ske=2026-12-05T01%3A12%3A43Z&sks=b&skv=2026-06-06&sig=P17bxXfRBBuPao2oHV2JDC9%2B329HgAnmUQ/fNrQhhsU%3D' -o artifact.zip
+          echo '8ff1eb96ac212f5296c789b3d2d0ec23d8b6956d0e4f70f57f2590e2d616fe6c  artifact.zip' | sha256sum -c -
+          unzip -j artifact.zip Ourwink-v0.40.1.apk
+          echo 'ab5691e5731eb519cc9992d6f3ffc12157263aa80fadb7e0a99fedb258a8fe4d  Ourwink-v0.40.1.apk' | sha256sum -c -
+      - name: Publish companion beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.40.1 Ourwink-v0.40.1.apk --target "$GITHUB_SHA" --title "Ourwink v0.40.1 — Mira" --notes "Offline fictional guest companion, rule-based replies and automated game opponent." --prerelease
