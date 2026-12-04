@@ -1,0 +1,22 @@
+name: Publish Ourwink v0.01
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-v001.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve verified APK artifact
+        run: |
+          curl --fail --silent --show-error --location 'https://sdmntpritalynorth.oaiusercontent.com/files/00000000-a47c-8246-bcfb-1fcb3a8bbe27/raw?se=2026-12-04T11%3A06%3A19Z&sp=r&sv=2026-06-06&sr=b&scid=11193073-71bc-5e23-bd92-b710e08d7a79&skoid=82a3371f-2f6c-4f81-8a78-2701b362559b&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-04T05%3A26%3A19Z&ske=2026-12-05T05%3A26%3A19Z&sks=b&skv=2026-06-06&sig=W7dohoChXVnyO72XPY7jiVcV%2BMX2dqBY7t6pp8lD4GQ%3D' -o artifact.zip
+          echo 'fa84293f220f2fde31fd1a82d2687b53e45099ff257cdab546afc7a922553970  artifact.zip' | sha256sum -c -
+          unzip -j artifact.zip Ourwink-v0.01.apk
+          echo 'ee17f9f55948b2b3b421d81b4bf7c22a8a49cb743ecfbbcd66ab7cbe0227a97d  Ourwink-v0.01.apk' | sha256sum -c -
+      - name: Publish public test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create v0.01 Ourwink-v0.01.apk --target "$GITHUB_SHA" --title "Ourwink v0.01" --notes "Android debug test version. Not a production release." --prerelease
