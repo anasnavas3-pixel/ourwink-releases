@@ -1,0 +1,26 @@
+name: Publish Ourwink v0.40
+on:
+  push:
+    paths: ['.github/workflows/publish-v040.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve verified public APK artifact
+        run: |
+          curl --fail --silent --show-error --location 'https://sdmntprindiasocentral.oaiusercontent.com/files/00000000-746c-8211-9226-b91096557e85/raw?se=2026-12-04T11%3A48%3A07Z&sp=r&sv=2026-06-06&sr=b&scid=d910c418-a53b-5a9f-9640-240bdf72fe4e&skoid=45d5558d-260a-4eed-aec4-6bc512bdfda4&sktid=a48cca56-e6da-484e-a814-9c849652bcb3&skt=2026-12-04T01%3A23%3A28Z&ske=2026-12-05T01%3A23%3A28Z&sks=b&skv=2026-06-06&sig=cpfyIapW4DI2iPAvFcqMNIPpvt3OHGSn1AFw3X1shXU%3D' -o artifact.zip
+          echo '9e31bee1784fefc158096696149d3e14b827df9f5d430478b82f92ab49fcbeab  artifact.zip' | sha256sum -c -
+          unzip -j artifact.zip Ourwink-v0.40.apk build-checks.csv
+          echo '6ddf545a2c800b7601b28c0b19c069e4066b8add77bdf523c453c6dc96862730  Ourwink-v0.40.apk' | sha256sum -c -
+      - name: Publish public beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view v0.40 >/dev/null 2>&1; then
+            gh release upload v0.40 Ourwink-v0.40.apk build-checks.csv --clobber
+          else
+            gh release create v0.40 Ourwink-v0.40.apk build-checks.csv --target "$GITHUB_SHA" --title "Ourwink v0.40 advanced beta" --notes "Android test build. All milestones 0.26 through 0.40 compiled and signature-verified. Manual device tests and external integrations pending." --prerelease
+          fi
